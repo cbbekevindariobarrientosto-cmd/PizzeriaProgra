@@ -1,0 +1,208 @@
+<div class="container mt-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col-12 text-center">
+      <h1 class="display-5 fw-bold text-danger">🍕 Nuestro Menú de Pizzas</h1>
+      <p class="lead text-muted">Selecciona tu pizza favorita</p>
+    </div>
+  </div>
+
+  <!-- Tarjetas de Pizzas en Scroll Horizontal -->
+  <div class="row mb-5">
+    <div class="col-12">
+      <div class="horizontal-scroll-container">
+        <div class="cards-scroll-wrapper">
+          @for (opcion of opciones; track opcion.id) {
+            <div class="pizza-card-wrapper" 
+                 [class.selected]="opcionSeleccionada()?.id === opcion.id">
+              <div class="pizza-card" (click)="seleccionarOpcion(opcion)">
+                
+                <!-- Badge Popular -->
+                @if (opcion.popular) {
+                  <div class="popular-badge">
+                    <span class="badge bg-warning text-dark">
+                      <i class="fas fa-star me-1"></i>Popular
+                    </span>
+                  </div>
+                }
+
+                <!-- Imagen -->
+                <div class="pizza-image-container">
+                  <div class="pizza-image-placeholder">
+                    <i class="fas fa-pizza-slice"></i>
+                  </div>
+                  <img [src]="opcion.imagen" [alt]="opcion.nombre" class="pizza-image">
+                </div>
+
+                <!-- Contenido -->
+                <div class="pizza-content">
+                  <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="pizza-title">{{ opcion.nombre }}</h5>
+                    <span class="pizza-price">${{ opcion.precio }}</span>
+                  </div>
+                  
+                  <p class="pizza-description">{{ opcion.descripcion }}</p>
+                  
+                  <div class="pizza-ingredients">
+                    @for (ingrediente of opcion.ingredientes; track ingrediente; let last = $last) {
+                      <span class="ingredient-tag">{{ ingrediente }}{{ !last ? ',' : '' }}</span>
+                    }
+                  </div>
+
+                  <!-- Estado y Acciones -->
+                  <div class="pizza-actions mt-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <div class="form-check form-switch">
+                        <input class="form-check-input" 
+                               type="checkbox" 
+                               [checked]="opcion.activa"
+                               (click)="$event.stopPropagation(); toggleActiva(opcion)">
+                        <label class="form-check-label small">
+                          {{ opcion.activa ? 'Disponible' : 'No disponible' }}
+                        </label>
+                      </div>
+                      <button class="btn btn-outline-danger btn-sm" 
+                              (click)="$event.stopPropagation(); eliminarOpcion(opcion.id)">
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+
+          <!-- Card para agregar nueva opción -->
+          <div class="pizza-card-wrapper">
+            <div class="pizza-card add-new-card" (click)="agregarOpcion()">
+              <div class="add-new-content">
+                <i class="fas fa-plus-circle add-new-icon"></i>
+                <h6 class="add-new-text">Agregar Nueva Pizza</h6>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detalles de la Pizza Seleccionada -->
+  @if (opcionSeleccionada()) {
+    <div class="row">
+      <div class="col-12">
+        <div class="selected-pizza-details">
+          <div class="card border-success">
+            <div class="card-header bg-success text-white">
+              <h4 class="mb-0">
+                <i class="fas fa-info-circle me-2"></i>
+                Detalles de: {{ opcionSeleccionada().nombre }}
+              </h4>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-8">
+                  <h5 class="text-success">{{ opcionSeleccionada().nombre }}</h5>
+                  <p class="lead">{{ opcionSeleccionada().descripcion }}</p>
+                  
+                  <div class="mb-3">
+                    <strong>Ingredientes:</strong>
+                    <div class="mt-1">
+                      @for (ingrediente of opcionSeleccionada().ingredientes; track ingrediente) {
+                        <span class="badge bg-light text-dark me-1">{{ ingrediente }}</span>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="col-sm-6">
+                      <strong>Precio:</strong>
+                      <h4 class="text-success">${{ opcionSeleccionada().precio }}</h4>
+                    </div>
+                    <div class="col-sm-6">
+                      <strong>Estado:</strong>
+                      <div class="mt-1">
+                        <span class="badge" 
+                              [class.bg-success]="opcionSeleccionada().activa" 
+                              [class.bg-secondary]="!opcionSeleccionada().activa">
+                          {{ opcionSeleccionada().activa ? '✅ Disponible' : '❌ No disponible' }}
+                        </span>
+                        @if (opcionSeleccionada().popular) {
+                          <span class="badge bg-warning text-dark ms-1">
+                            <i class="fas fa-star"></i> Popular
+                          </span>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-4 text-center">
+                  <div class="detail-image">
+                    <i class="fas fa-pizza-slice"></i>
+                  </div>
+                  <button class="btn btn-danger mt-3">
+                    <i class="fas fa-shopping-cart me-2"></i>
+                    Ordenar por ${{ opcionSeleccionada().precio }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="row">
+      <div class="col-12">
+        <div class="card text-center">
+          <div class="card-body py-5">
+            <i class="fas fa-mouse-pointer fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">Selecciona una pizza</h5>
+            <p class="text-muted mb-0">Haz clic en una pizza para ver sus detalles y realizar tu pedido</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Estadísticas -->
+  <div class="row mt-5">
+    <div class="col-12">
+      <div class="stats-card">
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title">
+              <i class="fas fa-chart-pie me-2 text-danger"></i>
+              Estadísticas del Menú
+            </h5>
+            <div class="row text-center">
+              <div class="col-md-3">
+                <div class="stat-item">
+                  <h3 class="text-primary">{{ opciones.length }}</h3>
+                  <p class="text-muted">Total de Pizzas</p>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="stat-item">
+                  <h3 class="text-success">{{ getOpcionesActivas() }}</h3>
+                  <p class="text-muted">Disponibles</p>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="stat-item">
+                  <h3 class="text-warning">{{ getOpcionesPopulares() }}</h3>
+                  <p class="text-muted">Populares</p>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="stat-item">
+                  <h3 class="text-info">${{ getPrecioPromedio() }}</h3>
+                  <p class="text-muted">Precio Promedio</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

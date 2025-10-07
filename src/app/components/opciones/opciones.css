@@ -1,0 +1,602 @@
+/* ===== VARIABLES Y CONFIGURACIÓN GLOBAL ===== */
+:root {
+  --primary-orange: #ff6b35;
+  --secondary-orange: #ffa500;
+  --light-orange: #ff8c42;
+  --pale-orange: #ffc299;
+  --border-orange: #ffe8d6;
+  --background-light: #fffaf5;
+  --background-card: #fffbf8;
+  --white: #ffffff;
+  --text-dark: #2d1810;
+  --text-medium: #6c5b54;
+  --text-light: #8b7355;
+  --shadow-orange: rgba(255, 107, 53, 0.15);
+  --transition-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  --border-radius-card: 25px;
+  --border-radius-small: 12px;
+}
+
+/* ===== HOST Y ESTRUCTURA PRINCIPAL ===== */
+:host {
+  display: block;
+  background: linear-gradient(135deg, var(--background-light) 0%, var(--white) 100%);
+  padding: 20px 0;
+}
+
+/* ===== CONTENEDOR DE SCROLL HORIZONTAL ===== */
+.horizontal-scroll-container {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 25px 0;
+  margin: 0 -20px;
+  position: relative;
+}
+
+.horizontal-scroll-container::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 40px;
+  background: linear-gradient(to right, var(--background-light), transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.horizontal-scroll-container::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 40px;
+  background: linear-gradient(to left, var(--white), transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.horizontal-scroll-container::-webkit-scrollbar {
+  height: 10px;
+}
+
+.horizontal-scroll-container::-webkit-scrollbar-track {
+  background: linear-gradient(135deg, #fef5ed, #ffe8d6);
+  border-radius: 10px;
+  margin: 0 20px;
+  box-shadow: inset 0 2px 4px var(--shadow-orange);
+}
+
+.horizontal-scroll-container::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, var(--primary-orange), var(--secondary-orange));
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(255, 107, 53, 0.3);
+  border: 2px solid var(--white);
+}
+
+.horizontal-scroll-container::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, var(--secondary-orange), var(--primary-orange));
+  box-shadow: 0 3px 10px rgba(255, 107, 53, 0.5);
+}
+
+/* ===== WRAPPER DE TARJETAS ===== */
+.cards-scroll-wrapper {
+  display: flex;
+  gap: 30px;
+  padding: 0 20px;
+  min-width: min-content;
+}
+
+/* ===== WRAPPER INDIVIDUAL DE PIZZA ===== */
+.pizza-card-wrapper {
+  flex: 0 0 360px;
+  transition: all 0.4s var(--transition-bounce);
+  animation: slideInBounce 0.6s var(--transition-bounce);
+  animation-fill-mode: both;
+}
+
+.pizza-card-wrapper.selected .pizza-card {
+  border-color: var(--primary-orange);
+  background: linear-gradient(135deg, #fff9f5 0%, var(--white) 100%);
+  box-shadow: 
+    0 15px 45px rgba(255, 107, 53, 0.25),
+    0 0 0 4px rgba(255, 107, 53, 0.1);
+  transform: translateY(-10px) scale(1.03);
+}
+
+.pizza-card-wrapper.selected .pizza-image-container {
+  background: linear-gradient(135deg, var(--primary-orange) 0%, var(--secondary-orange) 100%);
+}
+
+/* ===== TARJETA DE PIZZA PRINCIPAL ===== */
+.pizza-card {
+  background: var(--white);
+  border: 3px solid var(--border-orange);
+  border-radius: var(--border-radius-card);
+  padding: 0;
+  transition: all 0.4s var(--transition-bounce);
+  cursor: pointer;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 
+    0 10px 35px var(--shadow-orange),
+    inset 0 1px 0 var(--white);
+}
+
+.pizza-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255, 107, 53, 0.05) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.5s;
+  pointer-events: none;
+}
+
+.pizza-card:hover {
+  border-color: var(--light-orange);
+  transform: translateY(-8px) rotateY(2deg);
+  box-shadow: 
+    0 20px 60px rgba(255, 107, 53, 0.2),
+    0 0 0 3px rgba(255, 107, 53, 0.05);
+}
+
+.pizza-card:hover::before {
+  opacity: 1;
+}
+
+.pizza-card:hover .pizza-image-container {
+  transform: scale(1.05);
+}
+
+.pizza-card:hover .pizza-image-container::after {
+  opacity: 0.3;
+}
+
+.pizza-card:hover .pizza-image-placeholder {
+  transform: scale(1.1) rotate(5deg);
+}
+
+.pizza-card:hover::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  animation: shimmer 2s infinite;
+  pointer-events: none;
+}
+
+/* ===== BADGE DE POPULARIDAD ===== */
+.popular-badge {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  z-index: 3;
+  background: linear-gradient(135deg, var(--primary-orange), var(--secondary-orange));
+  color: var(--white);
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-weight: 800;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  box-shadow: 
+    0 4px 15px rgba(255, 107, 53, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  animation: pulse-badge 2s infinite;
+}
+
+/* ===== CONTENEDOR DE IMAGEN ===== */
+.pizza-image-container {
+  height: 180px;
+  background: linear-gradient(135deg, var(--light-orange) 0%, #ffb366 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: all 0.4s ease;
+  overflow: hidden;
+}
+
+.pizza-image-container::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.1) 100%);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.pizza-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.pizza-image-placeholder {
+  color: var(--white);
+  font-size: 4rem;
+  opacity: 0.95;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+  transition: all 0.4s ease;
+  position: relative;
+  z-index: 1;
+}
+
+/* ===== CONTENIDO DE LA TARJETA ===== */
+.pizza-content {
+  padding: 25px;
+  background: linear-gradient(180deg, var(--white) 0%, var(--background-card) 100%);
+}
+
+.pizza-title {
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 10px;
+  font-size: 1.3rem;
+  line-height: 1.3;
+  letter-spacing: 0.5px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.pizza-price {
+  font-weight: 900;
+  color: var(--primary-orange);
+  font-size: 1.5rem;
+  white-space: nowrap;
+  text-shadow: 0 2px 4px rgba(255, 107, 53, 0.15);
+  letter-spacing: 1px;
+}
+
+.pizza-description {
+  color: var(--text-medium);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin-bottom: 15px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ===== INGREDIENTES ===== */
+.pizza-ingredients {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+.ingredient-tag {
+  font-size: 0.8rem;
+  color: var(--text-light);
+  background: linear-gradient(135deg, #fff5eb, var(--border-orange));
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 2px solid #ffd4b8;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.ingredient-tag:hover {
+  background: linear-gradient(135deg, var(--border-orange), #ffd4b8);
+  border-color: var(--light-orange);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(255, 107, 53, 0.15);
+}
+
+/* ===== ACCIONES DE PIZZA ===== */
+.pizza-actions {
+  border-top: 2px solid var(--border-orange);
+  padding-top: 20px;
+  margin-top: 15px;
+  display: flex;
+  gap: 10px;
+}
+
+.pizza-actions .btn {
+  border-radius: var(--border-radius-small);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 0.85rem;
+  padding: 12px 20px;
+  transition: all 0.3s ease;
+  border: none;
+  box-shadow: 0 4px 0 #d65020;
+}
+
+.pizza-actions .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #d65020, 0 8px 20px rgba(255, 107, 53, 0.3);
+}
+
+.pizza-actions .btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 0 #d65020;
+}
+
+/* ===== TARJETA AGREGAR NUEVA ===== */
+.add-new-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--background-card) 0%, #fff5eb 100%);
+  border: 3px dashed var(--pale-orange);
+  border-radius: var(--border-radius-card);
+  min-height: 400px;
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.add-new-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(45deg, transparent, rgba(255, 107, 53, 0.05), transparent);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.add-new-card:hover {
+  background: linear-gradient(135deg, #fff5eb 0%, var(--border-orange) 100%);
+  border-color: var(--light-orange);
+  border-style: solid;
+  transform: scale(1.03);
+  box-shadow: 0 15px 40px rgba(255, 107, 53, 0.15);
+}
+
+.add-new-card:hover::before {
+  opacity: 1;
+}
+
+.add-new-card:hover .add-new-icon {
+  transform: scale(1.2) rotate(90deg);
+  color: var(--secondary-orange);
+}
+
+.add-new-content {
+  text-align: center;
+  color: var(--text-light);
+  position: relative;
+  z-index: 1;
+}
+
+.add-new-icon {
+  font-size: 3.5rem;
+  margin-bottom: 15px;
+  color: var(--primary-orange);
+  transition: all 0.4s var(--transition-bounce);
+  filter: drop-shadow(0 4px 8px rgba(255, 107, 53, 0.2));
+}
+
+.add-new-text {
+  font-weight: 700;
+  margin: 0;
+  font-size: 1.1rem;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+/* ===== DETALLES DE PIZZA SELECCIONADA ===== */
+.selected-pizza-details {
+  background: linear-gradient(135deg, var(--white) 0%, var(--background-card) 100%);
+  border: 3px solid var(--border-orange);
+  border-radius: var(--border-radius-card);
+  padding: 30px;
+  box-shadow: 0 15px 45px rgba(255, 107, 53, 0.1);
+}
+
+.selected-pizza-details .detail-image {
+  font-size: 5rem;
+  color: var(--primary-orange);
+  margin-bottom: 20px;
+  filter: drop-shadow(0 8px 16px rgba(255, 107, 53, 0.3));
+  animation: float 3s ease-in-out infinite;
+}
+
+/* ===== TARJETAS DE ESTADÍSTICAS ===== */
+.stats-card {
+  background: linear-gradient(135deg, var(--white) 0%, #fff9f5 100%);
+  border: 3px solid var(--border-orange);
+  border-radius: var(--border-radius-card);
+  overflow: hidden;
+  box-shadow: 0 10px 35px var(--shadow-orange);
+}
+
+.stats-card .stat-item {
+  padding: 20px;
+  transition: all 0.3s ease;
+  border-bottom: 2px solid var(--border-orange);
+}
+
+.stats-card .stat-item:last-child {
+  border-bottom: none;
+}
+
+.stats-card .stat-item:hover {
+  background: linear-gradient(135deg, #fff9f5 0%, #fff5eb 100%);
+  transform: translateX(5px);
+}
+
+.stats-card .stat-item h3 {
+  margin-bottom: 8px;
+  font-weight: 800;
+  color: var(--primary-orange);
+  font-size: 1.8rem;
+  text-shadow: 0 2px 4px rgba(255, 107, 53, 0.1);
+}
+
+.stats-card .stat-item p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text-medium);
+  font-weight: 600;
+}
+
+/* ===== BADGES Y FORMULARIOS ===== */
+.badge {
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 8px 16px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+}
+
+.form-check-input:checked {
+  background-color: var(--primary-orange);
+  border-color: var(--primary-orange);
+  box-shadow: 0 0 10px rgba(255, 107, 53, 0.3);
+}
+
+.form-check-input {
+  border: 2px solid var(--pale-orange);
+}
+
+.form-check-input:focus {
+  border-color: var(--light-orange);
+  box-shadow: 0 0 0 0.2rem rgba(255, 107, 53, 0.15);
+}
+
+/* ===== ANIMACIONES ===== */
+@keyframes pulse-badge {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 4px 15px rgba(255, 107, 53, 0.4);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 6px 25px rgba(255, 107, 53, 0.6);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes slideInBounce {
+  0% {
+    opacity: 0;
+    transform: translateX(-50px) scale(0.9);
+  }
+  60% {
+    transform: translateX(10px) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+/* ===== DELAYS PROGRESIVOS PARA ANIMACIONES ===== */
+.pizza-card-wrapper:nth-child(1) { animation-delay: 0s; }
+.pizza-card-wrapper:nth-child(2) { animation-delay: 0.1s; }
+.pizza-card-wrapper:nth-child(3) { animation-delay: 0.2s; }
+.pizza-card-wrapper:nth-child(4) { animation-delay: 0.3s; }
+.pizza-card-wrapper:nth-child(5) { animation-delay: 0.4s; }
+.pizza-card-wrapper:nth-child(6) { animation-delay: 0.5s; }
+
+/* ===== DISEÑO RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .pizza-card-wrapper {
+    flex: 0 0 320px;
+  }
+  
+  .cards-scroll-wrapper {
+    gap: 20px;
+  }
+  
+  .pizza-content {
+    padding: 20px;
+  }
+  
+  .pizza-title {
+    font-size: 1.15rem;
+  }
+  
+  .pizza-price {
+    font-size: 1.3rem;
+  }
+  
+  .pizza-image-container {
+    height: 160px;
+  }
+  
+  .add-new-card {
+    min-height: 360px;
+  }
+}
+
+@media (max-width: 576px) {
+  .horizontal-scroll-container {
+    margin: 0 -15px;
+    padding: 20px 0;
+  }
+  
+  .cards-scroll-wrapper {
+    padding: 0 15px;
+    gap: 15px;
+  }
+  
+  .pizza-card-wrapper {
+    flex: 0 0 280px;
+  }
+  
+  .pizza-image-container {
+    height: 140px;
+  }
+  
+  .pizza-image-placeholder {
+    font-size: 3rem;
+  }
+  
+  .pizza-content {
+    padding: 18px;
+  }
+  
+  .pizza-title {
+    font-size: 1.05rem;
+  }
+  
+  .pizza-price {
+    font-size: 1.2rem;
+  }
+  
+  .add-new-card {
+    min-height: 320px;
+  }
+  
+  .add-new-icon {
+    font-size: 2.5rem;
+  }
+  
+  .selected-pizza-details .detail-image {
+    font-size: 3.5rem;
+  }
+}

@@ -1,0 +1,89 @@
+<div class="carousel-container">
+  
+  <!-- Carousel Principal -->
+  <div class="carousel slide">
+    
+    <!-- Indicadores -->
+    <div class="carousel-indicators">
+      @for (image of images; track image.id; let i = $index) {
+        <button type="button" 
+                (click)="goToSlide(i)"
+                [class.active]="i === currentSlide()"
+                [attr.aria-current]="i === currentSlide() ? 'true' : null"
+                [attr.aria-label]="'Slide ' + (i + 1)">
+        </button>
+      }
+    </div>
+
+    <!-- Slides -->
+    <div class="carousel-inner rounded-3">
+      @for (image of images; track image.id; let i = $index) {
+        <div class="carousel-item" [class.active]="i === currentSlide()">
+          <img [src]="image.src" 
+               [alt]="image.alt" 
+               class="d-block w-100 carousel-image">
+          
+          <!-- Captions opcionales -->
+          @if (image.title || image.description) {
+            <div class="carousel-caption d-none d-md-block">
+              <div class="caption-content">
+                @if (image.title) {
+                  <h3 class="caption-title">{{ image.title }}</h3>
+                }
+                @if (image.description) {
+                  <p class="caption-text">{{ image.description }}</p>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Controles de navegación -->
+    <button class="carousel-control-prev" 
+            type="button" 
+            (click)="prevSlide()">
+      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Anterior</span>
+    </button>
+    
+    <button class="carousel-control-next" 
+            type="button" 
+            (click)="nextSlide()">
+      <span class="carousel-control-next-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Siguiente</span>
+    </button>
+  </div>
+
+  <!-- Miniaturas para navegación -->
+  <!-- @if (images.length > 1) {
+    <div class="thumbnails-section mt-4">
+      <h6 class="text-center mb-3 text-muted">Selecciona una imagen</h6>
+      <div class="thumbnails-container">
+        <div class="row g-3 justify-content-center">
+          @for (image of images; track image.id; let i = $index) {
+            <div class="col-auto">
+              <div class="thumbnail-wrapper" (click)="goToSlide(i)">
+                <img [src]="image.src" 
+                     [alt]="image.alt" 
+                     class="thumbnail-img"
+                     [class.active]="i === currentSlide()">
+                <div class="thumbnail-overlay">
+                  <i class="fas fa-search-plus"></i>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  } -->
+
+  <!-- Contadores -->
+  <div class="carousel-info text-center mt-3">
+    <small class="text-muted">
+      Imagen {{ currentSlide() + 1 }} de {{ images.length }}
+    </small>
+  </div>
+</div>

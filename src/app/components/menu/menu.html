@@ -1,0 +1,261 @@
+<div class="container mt-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col-12 text-center">
+      <h1 class="display-4 fw-bold text-danger">🍕 Menú de Pizzas</h1>
+      <p class="lead text-muted">Auténtica pizza italiana hecha con ingredientes frescos</p>
+    </div>
+  </div>
+
+  <!-- Carrito Flotante -->
+  <div class="floating-cart" (click)="mostrarCarrito.set(true)">
+    <div class="cart-icon">
+      <i class="fas fa-shopping-cart"></i>
+      <span class="cart-badge" *ngIf="cantidadItemsCarrito > 0">
+        {{ cantidadItemsCarrito }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Filtros y Búsqueda -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body">
+          <div class="row align-items-center">
+            <!-- Búsqueda -->
+            <div class="col-md-4 mb-3 mb-md-0">
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="fas fa-search"></i>
+                </span>
+                <input type="text" 
+                       class="form-control" 
+                       placeholder="Buscar pizzas o ingredientes..."
+                       [value]="terminoBusqueda()"
+                       (input)="terminoBusqueda.set($any($event.target).value)">
+              </div>
+            </div>
+
+            <!-- Filtros -->
+            <div class="col-md-4 mb-3 mb-md-0">
+              <div class="form-check form-switch">
+                <input class="form-check-input" 
+                       type="checkbox" 
+                       id="vegetariana"
+                       [checked]="filtroVegetariana()"
+                       (change)="filtroVegetariana.set(!filtroVegetariana())">
+                <label class="form-check-label" for="vegetariana">
+                  <i class="fas fa-leaf text-success me-1"></i>
+                  Solo Vegetarianas
+                </label>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="form-check form-switch">
+                <input class="form-check-input" 
+                       type="checkbox" 
+                       id="populares"
+                       [checked]="soloPopulares()"
+                       (change)="soloPopulares.set(!soloPopulares())">
+                <label class="form-check-label" for="populares">
+                  <i class="fas fa-star text-warning me-1"></i>
+                  Solo Populares
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navegación de Categorías -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="categorias-navigation">
+        @for (categoria of categorias; track categoria.id) {
+          <button class="categoria-btn" 
+                  [class.active]="categoriaActiva() === categoria.id"
+                  (click)="cambiarCategoria(categoria.id)">
+            <i [class]="categoria.icono" class="me-2"></i>
+            {{ categoria.nombre }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Grid de Pizzas -->
+  <div class="row">
+    @for (pizza of pizzasFiltradas; track pizza.id) {
+      <div class="col-xl-4 col-lg-6 mb-4">
+        <div class="pizza-card">
+          <!-- Badges -->
+          <div class="pizza-badges">
+            @if (pizza.popular) {
+              <span class="badge popular-badge">
+                <i class="fas fa-star me-1"></i>Popular
+              </span>
+            }
+            @if (pizza.vegetariana) {
+              <span class="badge veg-badge">
+                <i class="fas fa-leaf me-1"></i>Vegetariana
+              </span>
+            }
+          </div>
+
+          <!-- Imagen -->
+          <div class="pizza-image-container">
+            <img [src]="pizza.imagen" 
+                 [alt]="pizza.nombre" 
+                 class="pizza-image"
+                 (error)="pizza.imagen = 'assets/pizza-default.jpg'">
+          </div>
+
+          <!-- Contenido -->
+          <div class="pizza-content">
+            <h3 class="pizza-title">{{ pizza.nombre }}</h3>
+            <p class="pizza-description">{{ pizza.descripcion }}</p>
+
+            <!-- Ingredientes -->
+            <div class="pizza-ingredients">
+              @for (ingrediente of pizza.ingredientes; track ingrediente; let last = $last) {
+                <span class="ingredient-tag">{{ ingrediente }}{{ !last ? ' • ' : '' }}</span>
+              }
+            </div>
+
+            <!-- Precios y Acciones -->
+            <div class="pizza-actions">
+              <div class="precios">
+                <div class="precio-option">
+                  <span class="tamaño">Mediana</span>
+                  <span class="precio">${{ pizza.precio }}</span>
+                </div>
+                <div class="precio-option grande">
+                  <span class="tamaño">Familiar</span>
+                  <span class="precio">${{ pizza.precioGrande }}</span>
+                </div>
+              </div>
+
+              <div class="action-buttons">
+                <button class="btn btn-outline-danger btn-sm" 
+                        (click)="agregarAlCarrito(pizza, 'normal')">
+                  <i class="fas fa-cart-plus me-1"></i>
+                  Mediana
+                </button>
+                <button class="btn btn-danger btn-sm" 
+                        (click)="agregarAlCarrito(pizza, 'grande')">
+                  <i class="fas fa-cart-plus me-1"></i>
+                  Familiar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Mensaje cuando no hay resultados -->
+  @if (pizzasFiltradas.length === 0) {
+    <div class="row">
+      <div class="col-12 text-center">
+        <div class="card">
+          <div class="card-body py-5">
+            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+            <h4 class="text-muted">No se encontraron pizzas</h4>
+            <p class="text-muted">Intenta con otros filtros o términos de búsqueda</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+
+<!-- Modal del Carrito -->
+@if (mostrarCarrito()) {
+  <div class="modal-backdrop show" (click)="mostrarCarrito.set(false)"></div>
+  <div class="cart-modal">
+    <div class="cart-header">
+      <h4>
+        <i class="fas fa-shopping-cart me-2"></i>
+        Tu Pedido
+      </h4>
+      <button class="btn-close" (click)="mostrarCarrito.set(false)"></button>
+    </div>
+
+    <div class="cart-body">
+      @if (carrito().length === 0) {
+        <div class="empty-cart text-center py-5">
+          <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+          <h5 class="text-muted">Tu carrito está vacío</h5>
+          <p class="text-muted">Agrega algunas pizzas deliciosas</p>
+        </div>
+      } @else {
+        <div class="cart-items">
+          @for (item of carrito(); track item.id + item.tamanio; let i = $index) {
+            <div class="cart-item">
+              <div class="item-image">
+                <img [src]="item.imagen" [alt]="item.nombre">
+              </div>
+              <div class="item-details">
+                <h6 class="item-name">{{ item.nombre }}</h6>
+                <p class="item-size text-muted">
+                  Tamaño: {{ item.tamanio === 'normal' ? 'Mediana' : 'Familiar' }}
+                </p>
+                <p class="item-price">${{ item.precio }} c/u</p>
+              </div>
+              <div class="item-controls">
+                <div class="quantity-controls">
+                  <button class="btn btn-sm btn-outline-secondary" 
+                          (click)="actualizarCantidad(i, item.cantidad - 1)">
+                    <i class="fas fa-minus"></i>
+                  </button>
+                  <span class="quantity">{{ item.cantidad }}</span>
+                  <button class="btn btn-sm btn-outline-secondary" 
+                          (click)="actualizarCantidad(i, item.cantidad + 1)">
+                    <i class="fas fa-plus"></i>
+                  </button>
+                </div>
+                <button class="btn btn-sm btn-outline-danger mt-2" 
+                        (click)="eliminarDelCarrito(i)">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="cart-total">
+          <div class="total-line">
+            <span>Subtotal:</span>
+            <span>${{ totalCarrito.toFixed(2) }}</span>
+          </div>
+          <div class="total-line">
+            <span>Envío:</span>
+            <span>$2.99</span>
+          </div>
+          <div class="total-line final">
+            <span><strong>Total:</strong></span>
+            <span><strong>${{ (totalCarrito + 2.99).toFixed(2) }}</strong></span>
+          </div>
+        </div>
+
+        <div class="cart-actions">
+          <button class="btn btn-outline-secondary" 
+                  (click)="limpiarCarrito()">
+            <i class="fas fa-trash me-1"></i>
+            Limpiar
+          </button>
+          <button class="btn btn-danger" 
+                  (click)="realizarPedido()">
+            <i class="fas fa-check me-1"></i>
+            Realizar Pedido
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+}
